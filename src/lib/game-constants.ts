@@ -29,9 +29,9 @@ export const LADDERS: { [start: number]: number } = {
 export const PLAYER_COLORS = ['#FF5733', '#33FF57', '#3357FF', '#FF33A1'];
 
 export const getSquareCoordinates = (square: number) => {
-  const y = Math.floor((square - 1) / BOARD_SIZE);
+  const y = 9 - Math.floor((square - 1) / BOARD_SIZE);
   let x = (square - 1) % BOARD_SIZE;
-  if (y % 2 !== 0) {
+  if (Math.floor((square - 1) / BOARD_SIZE) % 2 !== 0) {
     x = BOARD_SIZE - 1 - x;
   }
   return {

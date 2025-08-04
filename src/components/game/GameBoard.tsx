@@ -85,6 +85,7 @@ export function GameBoard({ players }: { players: Player[] }) {
     }
     visualSquares.push(...row);
   }
+  visualSquares.reverse();
 
   return (
     <div className="relative aspect-square w-full max-w-[70vh] lg:max-w-[80vh] mx-auto bg-card rounded-lg shadow-2xl shadow-primary/20 border-4 border-primary/50">
