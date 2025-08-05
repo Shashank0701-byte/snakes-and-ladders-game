@@ -77,7 +77,7 @@ export function GameBoard({ players }: { players: Player[] }) {
   for (let i = 0; i < 10; i++) {
     const row = [];
     for (let j = 0; j < 10; j++) {
-      const squareNum = i * 10 + j + 1;
+      let squareNum = (BOARD_SIZE * BOARD_SIZE) - (i * BOARD_SIZE) - j;
       row.push(squareNum);
     }
     if (i % 2 !== 0) {

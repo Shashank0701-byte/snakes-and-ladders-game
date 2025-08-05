@@ -27,6 +27,7 @@ export default function Home() {
   const [winner, setWinner] = useState<Player | null>(null);
   const [isMoving, setIsMoving] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [displayPositions, setDisplayPositions] = useState<Player[]>([]);
 
   useEffect(() => {
     setIsClient(true);
@@ -41,6 +42,7 @@ export default function Home() {
         const { players, gameStatus, currentPlayerIndex, winner } = JSON.parse(savedGame);
         if (players && gameStatus) {
             setPlayers(players);
+            setDisplayPositions(players);
             setGameStatus(gameStatus);
             setCurrentPlayerIndex(currentPlayerIndex || 0);
             setWinner(winner || null);
@@ -64,6 +66,12 @@ export default function Home() {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(gameState));
   }, [players, gameStatus, currentPlayerIndex, winner, isClient]);
 
+  useEffect(() => {
+    if (gameStatus === 'playing') {
+      setDisplayPositions(players);
+    }
+  }, [players, gameStatus]);
+
 
   const handleSetupComplete = (playerCount: number) => {
     const newPlayers: Player[] = Array.from({ length: playerCount }, (_, i) => ({
@@ -72,6 +80,7 @@ export default function Home() {
       color: PLAYER_COLORS[i % PLAYER_COLORS.length],
     }));
     setPlayers(newPlayers);
+    setDisplayPositions(newPlayers);
     setGameStatus("playing");
     setCurrentPlayerIndex(0);
     setWinner(null);
@@ -83,6 +92,7 @@ export default function Home() {
     }
     setGameStatus('setup');
     setPlayers([]);
+    setDisplayPositions([]);
     setCurrentPlayerIndex(0);
     setWinner(null);
   }
@@ -92,31 +102,27 @@ export default function Home() {
     const currentPlayer = players[currentPlayerIndex];
     let newPosition = currentPlayer.position + diceValue;
 
-    // Check if move is valid
     if (newPosition > WINNING_SQUARE) {
-      setTimeout(() => {
-        if (diceValue !== 6) {
-          setCurrentPlayerIndex((prevIndex) => (prevIndex + 1) % players.length);
-        }
-        setIsMoving(false);
-      }, 500);
-      return;
+      newPosition = currentPlayer.position;
     }
 
-    // Initial move animation
-    updatePlayerPosition(currentPlayer.id, newPosition);
+    updatePlayerVisualPosition(currentPlayer.id, newPosition);
 
     setTimeout(() => {
       const positionAfterSnakeOrLadder = SNAKES[newPosition] || LADDERS[newPosition] || newPosition;
-
-      // Update position only if it changed
+      
       if (positionAfterSnakeOrLadder !== newPosition) {
-        updatePlayerPosition(currentPlayer.id, positionAfterSnakeOrLadder);
+        updatePlayerVisualPosition(currentPlayer.id, positionAfterSnakeOrLadder);
       }
       
-      // Use a final position variable for checks to ensure UI sync
       const finalPosition = positionAfterSnakeOrLadder;
       
+      setPlayers((prevPlayers) =>
+        prevPlayers.map((p) =>
+          p.id === currentPlayer.id ? { ...p, position: finalPosition } : p
+        )
+      );
+
       setTimeout(() => {
         if (finalPosition === WINNING_SQUARE) {
           setWinner(currentPlayer);
@@ -127,11 +133,11 @@ export default function Home() {
         setIsMoving(false);
       }, 1000);
     }, 1000);
-};
+  };
   
-  const updatePlayerPosition = (playerId: number, position: number) => {
-    setPlayers((prevPlayers) =>
-      prevPlayers.map((p) => (p.id === playerId ? { ...p, position } : p))
+  const updatePlayerVisualPosition = (playerId: number, position: number) => {
+    setDisplayPositions((prevPositions) =>
+      prevPositions.map((p) => (p.id === playerId ? { ...p, position } : p))
     );
   };
 
@@ -150,7 +156,7 @@ export default function Home() {
   return (
     <main className="container mx-auto p-4 flex flex-col lg:flex-row gap-8 items-start">
       <div className="flex-grow w-full">
-        <GameBoard players={players} />
+        <GameBoard players={displayPositions} />
       </div>
 
       <div className="w-full lg:w-80 lg:sticky lg:top-4 flex flex-col gap-4">
