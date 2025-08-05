@@ -94,7 +94,9 @@ export default function Home() {
 
     if (newPosition > WINNING_SQUARE) {
       setTimeout(() => {
-        setCurrentPlayerIndex((prevIndex) => (prevIndex + 1) % players.length);
+        if (diceValue !== 6) {
+          setCurrentPlayerIndex((prevIndex) => (prevIndex + 1) % players.length);
+        }
         setIsMoving(false);
       }, 500);
       return;
@@ -113,7 +115,7 @@ export default function Home() {
         if (finalPosition === WINNING_SQUARE) {
           setWinner(currentPlayer);
           setGameStatus("finished");
-        } else {
+        } else if (diceValue !== 6) {
           setCurrentPlayerIndex((prevIndex) => (prevIndex + 1) % players.length);
         }
         setIsMoving(false);
