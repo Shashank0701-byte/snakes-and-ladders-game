@@ -90,8 +90,9 @@ export default function Home() {
   const movePlayer = (diceValue: number) => {
     setIsMoving(true);
     const currentPlayer = players[currentPlayerIndex];
-    const newPosition = currentPlayer.position + diceValue;
+    let newPosition = currentPlayer.position + diceValue;
 
+    // Check if move is valid
     if (newPosition > WINNING_SQUARE) {
       setTimeout(() => {
         if (diceValue !== 6) {
@@ -101,16 +102,21 @@ export default function Home() {
       }, 500);
       return;
     }
-    
+
+    // Initial move animation
     updatePlayerPosition(currentPlayer.id, newPosition);
 
     setTimeout(() => {
-      const finalPosition = SNAKES[newPosition] || LADDERS[newPosition] || newPosition;
+      const positionAfterSnakeOrLadder = SNAKES[newPosition] || LADDERS[newPosition] || newPosition;
 
-      if (finalPosition !== newPosition) {
-        updatePlayerPosition(currentPlayer.id, finalPosition);
+      // Update position only if it changed
+      if (positionAfterSnakeOrLadder !== newPosition) {
+        updatePlayerPosition(currentPlayer.id, positionAfterSnakeOrLadder);
       }
-
+      
+      // Use a final position variable for checks to ensure UI sync
+      const finalPosition = positionAfterSnakeOrLadder;
+      
       setTimeout(() => {
         if (finalPosition === WINNING_SQUARE) {
           setWinner(currentPlayer);
@@ -121,7 +127,7 @@ export default function Home() {
         setIsMoving(false);
       }, 1000);
     }, 1000);
-  };
+};
   
   const updatePlayerPosition = (playerId: number, position: number) => {
     setPlayers((prevPlayers) =>
